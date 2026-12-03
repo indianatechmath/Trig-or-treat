@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trig Arcade — Trigonometry Practice</title>
+  <meta name="description" content="Fun, offline trigonometry practice: 4 levels, 1,200 multiple-choice questions with worked solutions, 6-question rounds, and three cute themes to play in.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== Background: pastel sky, sparkles and a sine-wave ribbon (drawn by art.js) ===== -->
+  <div class="scene" aria-hidden="true" data-scene></div>
+
+  <main id="app">
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true">🔊</button>
+
+    <!-- ===== Home: pick a theme ===== -->
+    <section id="screen-home" class="screen">
+      <div class="hero">
+        <header class="logo" role="banner">
+          <span class="logo-deco crown" data-icon="crown" aria-hidden="true"></span>
+          <span class="logo-deco star1" data-icon="sparkle" aria-hidden="true"></span>
+          <span class="logo-deco star2" data-icon="sparkle" aria-hidden="true"></span>
+          <span class="logo-deco heart" data-icon="bigHeart" aria-hidden="true"></span>
+          <h1 class="logo-main"><span class="sr">Trig Arcade</span><span data-title="Trig" aria-hidden="true"></span><span data-title="Arcade" data-style="blue" aria-hidden="true"></span></h1>
+          <span class="logo-sub"><span class="ribbon">Learn trig the fun way!</span></span>
+        </header>
+      </div>
+      <p class="intro">Pick a theme, then a level. Every round has 6 questions, five choices each, three tries, and the full solution every time.</p>
+      <h2 class="pick-title"><span class="pill-label" style="font-size:20px;padding:5px 22px">Pick your theme</span></h2>
+      <div class="themes" id="themes"></div>
+      <div class="download-row" id="download-row">
+        <a class="btn sunny download" href="trig-arcade.zip" download>⬇ Download for offline use</a>
+        <span class="download-note">Unzip it, then double-click <b>index.html</b>. No internet needed.</span>
+      </div>
+      <p class="foot">Works offline · progress saved on this device · tap a coach to say hi · <a href="tests.html">answer-key tests</a></p>
+    </section>
+
+    <!-- ===== Level select ===== -->
+    <section id="screen-level" class="screen" hidden>
+      <div class="topbar">
+        <button class="btn ghost" data-go="home">← Themes</button>
+        <h2 class="section-title" id="level-title"></h2>
+      </div>
+      <div class="guide">
+        <div class="guide-char" id="guide-char"></div>
+        <p class="bubble guide-say" id="guide-say">Pick a level!</p>
+      </div>
+      <div class="levels" id="levels"></div>
+    </section>
+
+    <!-- ===== Theme setup (only for themes that need one, e.g. picking a character) ===== -->
+    <section id="screen-setup" class="screen" hidden>
+      <div class="topbar">
+        <button class="btn ghost" data-go="level">← Levels</button>
+      </div>
+      <div class="setup-area" id="setup-area"></div>
+    </section>
+
+    <!-- ===== Quiz ===== -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="hud">
+        <button class="btn ghost small" id="quit" aria-label="Quit">✕<span class="quit-word"> Quit</span></button>
+        <div class="hud-mid">
+          <span class="hud-mode" id="hud-mode"></span>
+          <span class="hud-count" id="hud-count"></span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-score" id="hud-score">0 pts</span>
+          <span class="tries" id="tries" aria-label="Tries left"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+
+      <div class="quiz-grid">
+        <!-- the theme draws its scene in #stage; it moves to the results screen at the end of a round -->
+        <aside class="stage-col" id="quiz-stage-slot"><div class="stage" id="stage"></div></aside>
+
+        <div class="q-col">
+          <article class="card q-card">
+            <div class="q-topic" id="q-topic"></div>
+            <div class="q-prompt" id="q-prompt"></div>
+            <div class="q-expr m" id="q-expr"></div>
+          </article>
+
+          <div class="options" id="options"></div>
+
+          <div class="coach-row">
+            <div class="coach">
+              <div class="coach-sprite" id="coach"></div>
+              <span class="coach-name" id="coach-name">Coach</span>
+            </div>
+            <div class="bubble feedback" id="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <article class="card solution" id="solution" hidden>
+            <h3><span class="pill-label">Worked solution</span></h3>
+            <ol id="steps"></ol>
+          </article>
+          <div class="next-row"><button class="btn primary" id="next" hidden>Next →</button></div>
+          <p class="keys-hint">Keys: <kbd>1</kbd>–<kbd>5</kbd> to answer · <kbd>Enter</kbd> for next</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Summary ===== -->
+    <section id="screen-summary" class="screen" hidden>
+      <div class="card summary">
+        <div class="sum-stage" id="sum-stage"></div>
+        <div class="sum-label pill-label">Round complete</div>
+        <div class="rank" id="rank"></div>
+        <p class="bubble sum-say" id="sum-say"></p>
+        <div class="sum-score" id="sum-score"></div>
+        <div class="stats" id="stats"></div>
+        <div class="sum-best" id="sum-best"></div>
+        <div class="sum-actions">
+          <button class="btn primary" id="again">Play again</button>
+          <button class="btn" data-go="level">Levels</button>
+          <button class="btn ghost" data-go="home">Themes</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="art.js"></script>
+  <script src="sound.js"></script>
+  <script src="problems.js"></script>
+  <script src="themes/picker.js"></script>
+  <script src="themes/space.js"></script>
+  <script src="themes/cake.js"></script>
+  <script src="themes/closet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

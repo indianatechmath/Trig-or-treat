@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trig Arcade — Answer Key Tests</title>
+  <style>
+    body { margin: 0; padding: 24px 16px; background: linear-gradient(160deg, #fde6f3, #ece4ff 50%, #dfeeff); color: #4b2d6b; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+    header { margin-bottom: 14px; }
+    h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1; margin: 0 0 12px; }
+    .bubbly { display: inline-block; font-family: "Arial Rounded MT Bold", "Segoe UI", sans-serif; font-weight: 900; color: transparent; background: linear-gradient(180deg, #ffb6dd, #ff7ec0 48%, #c58cff); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: .1em #fff; paint-order: stroke fill; filter: drop-shadow(0 .05em 0 #8a5ad6); }
+    .say { display: inline-block; background: #fff; color: #4b2d6b; font-weight: 800; padding: 6px 16px; border-radius: 999px; box-shadow: inset 0 0 0 2px #f5dcef; }
+    p { color: #8b77a8; max-width: 760px; font-weight: 600; }
+    pre { white-space: pre-wrap; background: #fff; border-radius: 20px; box-shadow: inset 0 0 0 2px #f5dcef; padding: 16px; font-size: 14px; line-height: 1.5; max-width: 1000px; }
+    .good { border-left: 8px solid #2fb47c; } .bad { border-left: 8px solid #ef5a82; }
+    a { color: #e0559e; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 data-title="Answer key tests"></h1>
+    <span class="say">Checking every answer key!</span>
+  </header>
+  <p>Checks all 1,200 trig questions: every correct answer is checked against an independent numeric computation, every wrong choice is confirmed to be really wrong, every level has exactly 300 unique questions, and no level has look-alike questions. <a href="index.html">← Back to Trig Arcade</a></p>
+  <pre id="out">Running…</pre>
+  <script src="art.js"></script>
+  <script src="problems.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
