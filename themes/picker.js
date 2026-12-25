@@ -41,7 +41,8 @@
   .tp-timer i { display: block; height: 100%; border-radius: 999px; background: var(--tp); transform-origin: 0 50%; animation: tp-timer linear forwards; }
   @keyframes tp-timer { to { transform: scaleX(0); } }
   .tp-note { margin-top: 6px; font-size: 12px; font-weight: 600; color: #8b77a8; }
-  @media (max-width: 560px) { .tp-sheet { padding: 10px; border-radius: 22px; } .tp-title { font-size: 13px; } .tp-keys { display: none; } }
+  .is-compact .tp-sheet { padding: 10px; border-radius: 22px; } .is-compact .tp-title { font-size: 13px; } .is-compact .tp-keys { display: none; }
+  [data-device="phone"] .tp-sheet { width: min(432px, calc(100vw - 20px)); }
   `;
   function inject() {
     if (document.getElementById('tp-style')) return;

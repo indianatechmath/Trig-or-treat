@@ -337,11 +337,15 @@ sup .frac { font-size: .9em; }
 .theme-coach { position: absolute; right: 16px; top: 118px; z-index: 2; line-height: 0; pointer-events: none; padding: 4px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(150, 100, 200, .3); }
 .theme-coach .coach-art { --cs: 56px; }
 .guide-char .coach-art { --cs: 88px; }
-@media (max-width: 760px) {
-  .themes { grid-template-columns: 1fr; gap: 20px; }
-  .theme-preview { height: 130px; }
-  .theme-coach { top: 88px; }
-}
+.is-mid .themes { grid-template-columns: 1fr; gap: 20px; }
+.is-mid .theme-preview { height: 130px; }
+.is-mid .theme-coach { top: 88px; }
+
+/* ================= PC or phone version =================
+   app.js puts these on <html>: data-device="pc|phone", plus is-wide / is-mid / is-compact / is-tiny
+   for the width the game is laid out in. The phone version is always one tall column, on any screen. */
+.device-switch { position: absolute; top: 17px; left: 16px; z-index: 5; }
+body:not([data-screen="home"]) .device-switch { display: none; }
 
 /* ================= Theme stage (quiz + results) ================= */
 /* The stage is a size container, so a theme can adapt its scene with @container stage (...) */
@@ -353,50 +357,77 @@ sup .frac { font-size: .9em; }
 .stage-col { margin: 0 2px 18px; }
 .q-col { min-width: 0; }
 .sum-stage .stage { height: clamp(180px, 34vh, 320px); max-width: 560px; margin: 0 auto 18px; }
-@media (min-width: 960px) {
-  body[data-screen="quiz"] main { max-width: 1240px; }
-  .quiz-grid { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 28px; align-items: start; }
-  .stage-col { position: sticky; top: 16px; margin: 0; }
-  .stage-col .stage { height: min(540px, calc(100vh - 160px)); }
-}
+.is-wide body[data-screen="quiz"] main { max-width: 1240px; }
+.is-wide .quiz-grid { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.is-wide .stage-col { position: sticky; top: 16px; margin: 0; }
+.is-wide .stage-col .stage { height: min(540px, calc(100vh - 160px)); }
 .setup-area { min-height: 40vh; }
 
 /* ================= Phones: keep the answer choices on screen with the theme scene above them ================= */
-@media (max-width: 640px) {
-  main { padding-top: 68px; }
-  .levels { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .keys-hint { display: none; }
-  .guide-char .coach-art { --cs: 64px; }
-  body[data-screen="quiz"] main { padding-top: 10px; }
-  body[data-screen="quiz"] .sound-toggle { top: 8px; right: 10px; width: 38px; height: 38px; font-size: 16px; }
-  body[data-screen="quiz"] .hud { margin: 0 46px 8px 0; gap: 6px; }
-  body[data-screen="quiz"] .hud-right { gap: 6px; }
-  body[data-screen="quiz"] .progress { height: 12px; padding: 2px; margin-bottom: 12px; }
-  .hud-score { font-size: 13px; padding: 2px 8px; }
-  .tries .icon { width: 18px; height: 18px; }
-  .hud-lvname, .quit-word { display: none; }
-  .stage-col .stage { height: clamp(88px, 14vh, 124px); border-width: 3px; border-radius: 20px; }
-  .stage-col { margin-bottom: 12px; }
-  .q-card { padding: 12px 14px; }
-  .q-prompt { margin: 6px 0 6px; font-size: 15px; }
-  .q-expr { padding-bottom: 2px; }
-  .options { margin-top: 12px; gap: 9px; }
-  .opt { min-height: 50px; padding: 6px 10px; gap: 10px; border-radius: 18px; }
-  .opt .key { width: 30px; height: 30px; font-size: 15px; }
-  /* the coach bar only pins to the bottom after the first answer, so it never covers the choices while you read them */
-  .coach-row:has(.feedback.idle) { position: static; }
-  .coach-row { margin-top: 14px; gap: 12px; padding: 6px 10px 6px 8px; bottom: 6px; border-radius: 22px; }
-  .coach-row .coach-art { --cs: 44px; }
-  .coach-name { font-size: 10px; }
-  .feedback { min-height: 42px; padding: 6px 10px; font-size: 15px; }
-  .feedback small { font-size: 12px; }
-}
-@media (max-width: 400px) {
-  body[data-screen="quiz"] .hud-mode { font-size: 12px; }
-  body[data-screen="quiz"] .hud-score { font-size: 12px; }
-  body[data-screen="quiz"] .tries .icon { width: 15px; height: 15px; }
-  .hud .btn.small { padding: 5px 10px; }
+.is-compact main { padding-top: 68px; }
+.is-compact .levels { grid-template-columns: 1fr; }
+.is-compact .stats { grid-template-columns: repeat(2, 1fr); }
+.is-compact .keys-hint { display: none; }
+.is-compact .guide-char .coach-art { --cs: 64px; }
+.is-compact body[data-screen="quiz"] main { padding-top: 10px; }
+.is-compact body[data-screen="quiz"] .sound-toggle { top: 8px; right: 10px; width: 38px; height: 38px; font-size: 16px; }
+.is-compact body[data-screen="quiz"] .hud { margin: 0 46px 8px 0; gap: 6px; }
+.is-compact body[data-screen="quiz"] .hud-right { gap: 6px; }
+.is-compact body[data-screen="quiz"] .progress { height: 12px; padding: 2px; margin-bottom: 12px; }
+.is-compact .hud-score { font-size: 13px; padding: 2px 8px; }
+.is-compact .tries .icon { width: 18px; height: 18px; }
+.is-compact .hud-lvname, .is-compact .quit-word { display: none; }
+.is-compact .stage-col .stage { height: clamp(88px, 14vh, 124px); border-width: 3px; border-radius: 20px; }
+.is-compact .stage-col { margin-bottom: 12px; }
+.is-compact .q-card { padding: 12px 14px; }
+.is-compact .q-prompt { margin: 6px 0 6px; font-size: 15px; }
+.is-compact .q-expr { padding-bottom: 2px; }
+.is-compact .options { margin-top: 12px; gap: 9px; }
+.is-compact .opt { min-height: 50px; padding: 6px 10px; gap: 10px; border-radius: 18px; }
+.is-compact .opt .key { width: 30px; height: 30px; font-size: 15px; }
+/* the coach bar only pins to the bottom after the first answer, so it never covers the choices while you read them */
+.is-compact .coach-row:has(.feedback.idle) { position: static; }
+.is-compact .coach-row { margin-top: 14px; gap: 12px; padding: 6px 10px 6px 8px; bottom: 6px; border-radius: 22px; }
+.is-compact .coach-row .coach-art { --cs: 44px; }
+.is-compact .coach-name { font-size: 10px; }
+.is-compact .feedback { min-height: 42px; padding: 6px 10px; font-size: 15px; }
+.is-compact .feedback small { font-size: 12px; }
+.is-tiny body[data-screen="quiz"] .hud-mode { font-size: 12px; }
+.is-tiny body[data-screen="quiz"] .hud-score { font-size: 12px; }
+.is-tiny body[data-screen="quiz"] .tries .icon { width: 15px; height: 15px; }
+.is-tiny .hud .btn.small { padding: 5px 10px; }
+
+/* ================= Phone version: one tall column, sized for a vertical screen ================= */
+[data-device="phone"] main { max-width: 460px; min-height: 100vh; padding-left: 14px; padding-right: 14px; }
+[data-device="phone"] .logo-main { font-size: clamp(56px, 20vw, 88px); }
+[data-device="phone"] .logo-deco.crown { width: 42px; }
+[data-device="phone"] .logo-deco.star1, [data-device="phone"] .logo-deco.star2, [data-device="phone"] .logo-deco.heart { width: 24px; }
+[data-device="phone"] .ribbon { font-size: 16px; }
+[data-device="phone"] .intro { font-size: 16px; padding: 12px 18px; }
+[data-device="phone"] .theme-preview { height: 170px; }
+[data-device="phone"] .theme-coach { top: 128px; }
+[data-device="phone"] .section-title { font-size: clamp(28px, 8.5vw, 36px); }
+[data-device="phone"] .topbar { gap: 10px 14px; }
+[data-device="phone"] .download-note, [data-device="phone"] .foot { border-radius: 20px; }
+[data-device="phone"] .q-expr { font-size: 25px; }
+[data-device="phone"] .opt .m { font-size: 19px; }
+[data-device="phone"] .solution { padding: 16px 16px 14px; }
+/* the scene takes whatever height is left once the question and all five choices fit (100svh = the visible height of a phone) */
+[data-device="phone"] .stage-col .stage { height: clamp(144px, calc(100vh - 640px), 260px); height: clamp(144px, calc(100svh - 640px), 260px); }
+[data-device="phone"] .sum-stage .stage { height: 260px; }
+[data-device="phone"] .summary { padding: 16px 14px 24px; }
+[data-device="phone"] .rank { font-size: clamp(38px, 11vw, 52px); }
+[data-device="phone"] .sum-score { font-size: 17px; }
+/* Next stays pinned to the bottom edge, with the coach's message just above it */
+[data-device="phone"] .next-row { position: sticky; bottom: 8px; z-index: 4; margin-top: 12px; }
+[data-device="phone"] .next-row:has(#next[hidden]) { display: none; }
+[data-device="phone"] .coach-row:has(~ .next-row #next:not([hidden])) { bottom: 70px; }
+[data-device="phone"] .next-row .btn { width: 100%; min-height: 52px; }
+[data-device="phone"] .sum-actions .btn { flex: 1 1 40%; min-height: 50px; }
+[data-device="phone"] .sum-actions .btn.primary { flex-basis: 100%; }
+/* on a big screen the phone version sits in a soft phone-shaped panel */
+@media (min-width: 620px) {
+  [data-device="phone"] main { background: rgba(255, 255, 255, .34); box-shadow: 0 0 0 3px rgba(255, 255, 255, .8), 0 0 50px rgba(120, 80, 180, .25); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

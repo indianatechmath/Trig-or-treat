@@ -1,7 +1,7 @@
 /*
  * TRIG ARCADE — app logic (no dependencies, works from file://)
  * ---------------------------------------------------------------
- * Flow: Home (pick a theme) → Levels → [theme setup] → Quiz (10 questions) → Results.
+ * Flow: Home (pick a theme) → Levels → [theme setup] → Quiz (6 questions) → Results.
  * Everything a theme shows or plays goes through the theme interface below;
  * this file has no theme-specific code.
  *
@@ -123,6 +123,53 @@
   }
   const coachChar = () => $('#coach').firstElementChild;
 
+  /* ---------- PC or phone version ----------
+   * The version is detected: a phone gets the phone version (one tall column), a tablet goes by how it
+   * is held, and a computer gets the PC version (wide) unless its window is very narrow.
+   * The switch button on the home page overrides that until the tab is closed.
+   * The CSS reads the result from <html>. */
+  const PHONE_WIDTH = 460, PC_WIDTH = 1100;
+  const root = document.documentElement;
+  const viewport = $('meta[name="viewport"]');
+  const VIEWPORT = viewport.content;
+  const SWITCH_KEY = 'trigPractice.version';
+  let device = null;
+  let chosen = null;   // 'pc' or 'phone' once the player has used the switch button
+  try { chosen = sessionStorage.getItem(SWITCH_KEY); } catch (e) { /* storage unavailable: just detect */ }
+  if (chosen !== 'pc' && chosen !== 'phone') chosen = null;
+  const isPhoneScreen = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  function detect() {
+    if (isPhoneScreen()) return 'phone';
+    if (matchMedia('(pointer: coarse)').matches && matchMedia('(orientation: portrait)').matches) return 'phone'; // a tablet held upright
+    return window.innerWidth <= 640 ? 'phone' : 'pc';
+  }
+  function layout() {
+    const w = device === 'phone' ? Math.min(root.clientWidth, PHONE_WIDTH) : root.clientWidth;
+    root.classList.toggle('is-wide', device !== 'phone' && w >= 960);
+    root.classList.toggle('is-mid', w <= 760);
+    root.classList.toggle('is-compact', w <= 640);
+    root.classList.toggle('is-tiny', w <= 400);
+  }
+  function setDevice(d) {
+    device = d;
+    root.dataset.device = d;
+    // the PC version on a phone: lay the page out as wide as a computer screen (computers ignore this tag)
+    viewport.content = d === 'pc' && isPhoneScreen() ? `width=${PC_WIDTH}` : VIEWPORT;
+    $('#device-switch').textContent = d === 'phone' ? '🖥️ Switch to PC version' : '📱 Switch to phone version';
+    layout();
+  }
+  function autoDevice() {
+    const d = chosen || detect();
+    if (d !== device) setDevice(d); else layout();
+  }
+  window.addEventListener('resize', () => { autoDevice(); fitExpr(); fitSteps(); });
+  $('#device-switch').addEventListener('click', () => {
+    chosen = device === 'phone' ? 'pc' : 'phone';
+    try { sessionStorage.setItem(SWITCH_KEY, chosen); } catch (e) { /* storage unavailable */ }
+    setDevice(chosen);
+    window.scrollTo(0, 0);
+  });
+
   /* ---------- home: theme picker ---------- */
   function buildThemeCards() {
     const box = $('#themes');
@@ -211,6 +258,7 @@
     $('#q-topic').textContent = p.topic;
     $('#q-prompt').innerHTML = p.prompt;
     $('#q-expr').innerHTML = p.expr;
+    fitExpr();
     updateTries();
 
     S.opts = shuffle([{ html: p.answer, ok: true }, ...p.wrongs.map(h => ({ html: h, ok: false }))]);
@@ -231,6 +279,34 @@
     react(coachChar(), null);
     $('#solution').hidden = true;
     $('#next').hidden = true;
+  }
+
+  // shrink a long expression just enough to fit a narrow screen (below 15px it scrolls sideways instead)
+  function fitExpr() {
+    const el = $('#q-expr');
+    el.style.fontSize = '';
+    if (!el.clientWidth || el.scrollWidth <= el.clientWidth) return;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = `${Math.max(15, Math.floor(size * (el.clientWidth - 6) / el.scrollWidth * 10) / 10)}px`;
+  }
+
+  // the same for the worked solution: shrink only the pieces of math that are wider than their step
+  // (math that would get too small to read wraps onto a second line instead)
+  function fitSteps() {
+    document.querySelectorAll('#steps li').forEach(li => {
+      const cs = getComputedStyle(li), room = li.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      li.querySelectorAll('.m').forEach(m => {
+        m.style.fontSize = m.style.whiteSpace = '';
+        // square roots and fractions don't shrink perfectly evenly, so measure again after each step
+        for (let k = 0; k < 5; k++) {
+          const w = Math.max(m.getBoundingClientRect().width, m.scrollWidth);
+          if (room <= 0 || w <= room) return;
+          const size = parseFloat(getComputedStyle(m).fontSize), fit = Math.min(size - 0.3, size * (room - 2) / w);
+          if (fit < 12) { m.style.fontSize = ''; m.style.whiteSpace = 'normal'; return; }
+          m.style.fontSize = `${fit.toFixed(1)}px`;
+        }
+      });
+    });
   }
 
   function updateTries() {
@@ -292,12 +368,15 @@
     const p = S.queue[S.idx];
     $('#steps').innerHTML = p.steps.map(s => `<li>${s}</li>`).join('');
     $('#solution').hidden = false;
+    fitSteps();
     $('#hud-score').textContent = `${S.points} pts`;
     const next = $('#next');
     next.textContent = S.idx + 1 < S.queue.length ? 'Next →' : 'See results →';
     next.hidden = false;
     next.focus({ preventScroll: true });
-    requestAnimationFrame(() => $('#solution').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    // phone version: after a right answer stay with the scene, where the reward happens (the Next button is pinned below)
+    if (device === 'phone' && S.solvedNow) requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    else requestAnimationFrame(() => $('#solution').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     saved.totals.answered++;
     if (S.solvedNow) saved.totals.correct++;
     save(saved);
@@ -381,6 +460,7 @@
   });
 
   if (theme) document.body.dataset.theme = theme.id;
+  autoDevice();
   buildThemeCards();
   show('home');
 })();

@@ -9,7 +9,8 @@ Fun trigonometry practice for anyone learning trig: 1,200 multiple-choice questi
 - **3 tries per question.** Right or wrong, the student then sees the correct answer and a worked solution.
 - **Scoring:** 3 / 2 / 1 points for a correct answer on try 1 / 2 / 3. Best rounds are saved on the device, per theme and level.
 - **Sound button** (🔊, top right) turns all sound on or off.
-- Works on phones and computers. Keys **1–5** pick an answer and **Enter** goes to the next question.
+- **PC and phone versions, picked automatically.** A computer gets the PC version: wide, with the scene and the question side by side. A phone gets the phone version: one tall column with the scene on top, big buttons, and the Next button pinned to the bottom. A tablet gets the phone version when held upright and the PC version when held sideways. The button at the top left of the home page switches by hand, and that choice lasts until the tab is closed.
+- On a keyboard, **1–5** pick an answer and **Enter** goes to the next question.
 
 ## Levels
 
@@ -46,7 +47,7 @@ You don't need internet, an install, or a server. The site is plain HTML, CSS an
 |---|---|
 | `index.html` | The page |
 | `styles.css` | Shared styling |
-| `app.js` | Quiz logic: themes, levels, rounds, tries, scoring, saved progress. The top of the file describes the theme interface. |
+| `app.js` | Quiz logic: PC / phone detection, themes, levels, rounds, tries, scoring, saved progress. The top of the file describes the theme interface. |
 | `problems.js` | The 1,200-question bank, the look-alike rules and the numeric answer checks |
 | `art.js` | Bubbly titles, icons (hearts, stars), the cute coach portraits and the pastel page background |
 | `sound.js` | Sound effects (Web Audio) and spoken cheers (speech synthesis) |

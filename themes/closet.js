@@ -346,10 +346,10 @@
   .cl-setup .btn[data-g="boy"][aria-pressed="true"] { background: linear-gradient(180deg, #b7d4ff, #5a8fe8); box-shadow: 0 4px 0 #3c6cc4, 0 8px 16px rgba(60, 108, 196, .3); }
   .cl-setup .btn[data-g="girl"][aria-pressed="true"] { background: linear-gradient(180deg, #ffb0da, #f46fb4); box-shadow: 0 4px 0 #c94d8f, 0 8px 16px rgba(201, 77, 143, .3); }
   .cl-setup-note { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0 0 16px; }
-  @media (max-width: 560px) {
-    .cl-setup-grid { grid-template-columns: 1fr; }
-    .cl-setup-preview { height: 240px; }
-  }
+  .is-compact .cl-setup-grid { grid-template-columns: 1fr; }
+  .is-compact .cl-setup-preview { height: 240px; }
+  [data-device="phone"] .cl-setup { padding: 18px 16px 20px; }
+  [data-device="phone"] .cl-setup-title { font-size: 28px; }
 
   /* the whole page becomes a pastel bedroom while this theme is playing */
   body[data-theme="closet"]:not([data-screen="home"]) .sky {

@@ -21,6 +21,7 @@
   const HP = 6;
   const VOICE = { pitch: 0.95, rate: 1.08 };
   const SPEED = 0.3;          // enemy speed, in scene widths per second
+  const TAP = () => (document.documentElement.dataset.device === 'phone' ? 'tap here' : 'tap here or press F');
   const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ================= Artwork (cute pastel style) ================= */
@@ -140,6 +141,8 @@
   .sd-fire { position: absolute; right: 3%; bottom: 4%; z-index: 4; padding: clamp(3px, 2.5cqh, 8px) clamp(10px, 4.5cqw, 18px); border: 3px solid #fff; border-radius: 999px; cursor: pointer;
     font: 900 clamp(10px, 8cqh, 16px) var(--display); color: #6b3b00; background: linear-gradient(180deg, #fff09a, #ffc93a); box-shadow: 0 3px 0 #d9951a, 0 6px 12px rgba(40, 20, 80, .35); }
   .sd-fire small { font-size: .7em; opacity: .65; }
+  [data-device="phone"] .sd-fire small { display: none; }
+  [data-device="phone"] .sd-fire { min-height: 40px; min-width: 72px; }
   .sd-fire:disabled { cursor: not-allowed; color: #9a8fb0; background: linear-gradient(180deg, #f4effa, #ddd3ec); box-shadow: 0 3px 0 #bfb2d6; }
   .sd-fire:not(:disabled) { animation: sd-ready 1.2s ease-in-out infinite; }
   @keyframes sd-ready { 50% { box-shadow: 0 3px 0 #d9951a, 0 0 0 4px rgba(255, 233, 140, .6), 0 0 18px 4px rgba(255, 213, 74, .7); } }
@@ -161,6 +164,7 @@
     background: ${STARS_FAR}, radial-gradient(ellipse at 85% 10%, rgba(255, 170, 225, .55) 0%, transparent 50%), radial-gradient(ellipse at 10% 95%, rgba(160, 205, 255, .6) 0%, transparent 55%), linear-gradient(180deg, #6e5cc0, #a993e6 60%, #d9c8f7);
     background-size: 120px 120px, 120px 120px, 120px 120px, 120px 120px, auto, auto, auto; }
   body[data-theme="space"]:not([data-screen="home"]) .waves { display: none; }
+  body[data-theme="space"] .hud-mode { color: #fff; }
   `;
   function injectCSS() {
     if (document.getElementById('sd-style')) return;
@@ -419,7 +423,7 @@
       $('.sd-fire').addEventListener('click', e => { e.stopPropagation(); fire(); });
       if (!keyBound) { document.addEventListener('keydown', onKey); keyBound = true; }
       syncAmmo(false);
-      later(400, () => hint('Answer correctly to load a shot, then tap here or press F to fire!', 3200));
+      later(400, () => hint(`Answer correctly to load a shot, then ${TAP()} to fire!`, 3200));
       startLoop();
     },
 
@@ -427,7 +431,7 @@
       if (!sd || hp <= 0) return;
       ammo++;
       syncAmmo(true);
-      hint(ammo === 1 ? 'Shot loaded! Tap the scene or press F to fire.' : `${ammo} shots loaded! Tap the scene or press F to fire.`);
+      hint(ammo === 1 ? `Shot loaded! Now ${TAP()} to fire.` : `${ammo} shots loaded! Now ${TAP()} to fire.`);
     },
 
     onWrong() {
