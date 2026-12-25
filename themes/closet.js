@@ -351,6 +351,17 @@
   [data-device="phone"] .cl-setup { padding: 18px 16px 20px; }
   [data-device="phone"] .cl-setup-title { font-size: 28px; }
 
+  /* a tall scene (phone version): the character stands big in front, the wardrobe opens behind */
+  @container stage (max-aspect-ratio: 9/10) {
+    .cl-char { left: 38%; bottom: 4%; height: min(80cqh, 132cqw); transform: translateX(-50%); }
+    .cl.spot .cl-beam { left: 38%; width: 80%; z-index: 1; }
+    .cl-wardrobe { right: -7%; bottom: 17%; height: min(66cqh, 92cqw); }
+    .cl-floor { height: 20%; }
+    .cl-rug { left: 38%; bottom: 2%; width: 72%; height: 9%; transform: translateX(-50%); }
+    .cl-window { left: 7%; top: 9%; width: 22%; }
+    .cl-msg { font-size: 15px; }
+  }
+
   /* the whole page becomes a pastel bedroom while this theme is playing */
   body[data-theme="closet"]:not([data-screen="home"]) .sky {
     background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .4) 0 16px, transparent 16px 32px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .4) 0 16px, transparent 16px 32px),

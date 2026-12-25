@@ -111,6 +111,7 @@
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== 'screen-' + id; });
     document.body.dataset.screen = id;
+    if (id !== 'quiz') closeShow();
     window.scrollTo(0, 0);
   }
 
@@ -153,6 +154,7 @@
   function setDevice(d) {
     device = d;
     root.dataset.device = d;
+    if (d !== 'phone' && root.classList.contains('show-open')) closeShow();   // the full-screen scene is phone only
     // the PC version on a phone: lay the page out as wide as a computer screen (computers ignore this tag)
     viewport.content = d === 'pc' && isPhoneScreen() ? `width=${PC_WIDTH}` : VIEWPORT;
     $('#device-switch').textContent = d === 'phone' ? '🖥️ Switch to PC version' : '📱 Switch to phone version';
@@ -329,7 +331,7 @@
       fb.className = 'bubble feedback good';
       fb.innerHTML = `${cheer}<small>Correct on try ${S.tries} · +${POINTS[S.tries]} pts · ${S.solved} of ${ROUND} solved</small>`;
       react(coachChar(), 'jump');
-      hook('onCorrect', S.solved, S.tries);
+      if (device === 'phone') queueShow(cheer); else hook('onCorrect', S.solved, S.tries);
       sound('correct', S.tries, cheer);
       finish();
       return;
@@ -374,17 +376,56 @@
     next.textContent = S.idx + 1 < S.queue.length ? 'Next →' : 'See results →';
     next.hidden = false;
     next.focus({ preventScroll: true });
-    // phone version: after a right answer stay with the scene, where the reward happens (the Next button is pinned below)
-    if (device === 'phone' && S.solvedNow) requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    else requestAnimationFrame(() => $('#solution').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    // phone version: a right answer opens the full-screen scene instead (see queueShow)
+    if (!reward) requestAnimationFrame(() => $('#solution').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     saved.totals.answered++;
     if (S.solvedNow) saved.totals.correct++;
     save(saved);
   }
 
+  /* ---------- phone version: the full-screen reward ----------
+   * A right answer turns green for a moment, then the theme's scene fills the tall screen, so the
+   * student can see the cake, the outfit or the space battle clearly. Next goes on; See solution
+   * drops back to the question page. */
+  const SHOW_DELAY = 700;
+  let reward = null;   // a right answer whose reward hasn't started yet: { timer, run }
+  function queueShow(cheer) {
+    const solved = S.solved, tries = S.tries;
+    const run = () => { reward = null; openShow(cheer, tries); hook('onCorrect', solved, tries); };
+    reward = { run, timer: setTimeout(run, SHOW_DELAY) };
+  }
+  function flushReward() {   // the student pressed Next before the scene opened
+    if (reward) { clearTimeout(reward.timer); reward.run(); }
+  }
+  function openShow(cheer, tries) {
+    if (device !== 'phone') return;   // switched to the PC version in the meantime
+    const slot = $('#quiz-stage-slot');
+    slot.style.height = `${slot.offsetHeight}px`;   // keep the page from jumping while the scene is lifted out
+    $('#show-say').innerHTML = `<b>${cheer}</b> +${POINTS[tries]} pts · ${S.solved} of ${ROUND} solved`;
+    $('#show-next').textContent = $('#next').textContent;
+    $('#show-bar').hidden = false;
+    stage.classList.add('show');
+    root.classList.add('show-open');
+  }
+  function closeShow() {
+    if (reward) { clearTimeout(reward.timer); reward = null; }
+    $('#show-bar').hidden = true;
+    stage.classList.remove('show');
+    root.classList.remove('show-open');
+    $('#quiz-stage-slot').style.height = '';
+  }
+  $('#show-next').addEventListener('click', next);
+  $('#show-solution').addEventListener('click', () => {
+    closeShow();
+    $('#solution').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#next').focus({ preventScroll: true });
+  });
+
   function next() {
     if (!S.done) return;
+    flushReward();
     hook('onNext');
+    closeShow();
     if (S.idx + 1 < S.queue.length) { S.idx++; renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else summary();
   }

@@ -343,6 +343,14 @@
   .ck-msg.win { color: #fff; background: linear-gradient(180deg, #ffb0da, #f46fb4); text-shadow: 0 1px 0 rgba(150, 30, 90, .35); font-size: clamp(12px, min(5.5cqw, 10cqh), 26px); white-space: nowrap; }
   .ck-msg.low { top: auto; bottom: 3%; font-size: clamp(10px, min(3.6cqw, 7cqh), 16px); max-width: 94%; }
 
+  /* a tall scene (phone version): a deeper counter, with the cake standing on it */
+  @container stage (max-aspect-ratio: 9/10) {
+    .ck-counter { height: 26%; }
+    .ck-art { bottom: 9%; height: 82%; }
+    .ck-awning { height: 44px; }
+    .ck-msg.low { bottom: 2%; font-size: 14px; }
+  }
+
   /* a pink bakery behind the whole page while this theme is playing */
   body[data-theme="cake"]:not([data-screen="home"]) .sky {
     background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .45) 0 16px, transparent 16px 32px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .45) 0 16px, transparent 16px 32px),

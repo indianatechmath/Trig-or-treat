@@ -12,7 +12,7 @@
  *   TrigPicker.isOpen()
  *
  * Students tap a tile or press 1–3. If nobody picks within `seconds`, the
- * first item is picked so the quiz keeps moving.
+ * first item is picked so the quiz keeps moving (PC version only).
  */
 (function (root) {
   'use strict';
@@ -58,6 +58,8 @@
     clearTimeout(cur.timer);
     document.removeEventListener('keydown', cur.key);
     const el = cur.el;
+    if (cur.watch) cur.watch.disconnect();
+    document.documentElement.classList.remove('sheet-open');
     cur = null;
     if (instant || reduced()) el.remove();
     else { el.classList.add('closing'); setTimeout(() => el.remove(), 260); }
@@ -71,6 +73,8 @@
   function open(o) {
     close(true);
     inject();
+    // phone version: the scene fills the screen above the sheet and nothing else is waiting, so there is no countdown
+    const page = document.documentElement, timed = page.dataset.device !== 'phone';
     const seconds = o.seconds || 9, n = o.items.length;
     const el = document.createElement('div');
     el.className = 'tp-sheet';
@@ -80,13 +84,18 @@
     if (o.accent) el.style.setProperty('--tp', o.accent);
     el.innerHTML = `<div class="tp-head"><span class="tp-title">${o.title}</span><span class="tp-keys">Tap one, or press 1–${n}</span></div>
       <div class="tp-tiles">${o.items.map((it, i) => `<button class="tp-tile" type="button" data-i="${i}" aria-label="${i + 1}: ${it.name}"><span class="tp-k">${i + 1}</span>${it.html}<span>${it.name}</span></button>`).join('')}</div>
-      <div class="tp-timer"><i style="animation-duration:${seconds}s"></i></div>
-      <div class="tp-note">No rush to read the solution: if you don't pick in ${seconds} seconds, the first one is used.</div>`;
+      ${timed ? `<div class="tp-timer"><i style="animation-duration:${seconds}s"></i></div>
+      <div class="tp-note">No rush to read the solution: if you don't pick in ${seconds} seconds, the first one is used.</div>` : ''}`;
     el.querySelectorAll('.tp-tile').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.i))));
     document.body.appendChild(el);
     const key = e => { if (cur && /^[1-9]$/.test(e.key) && Number(e.key) <= n) { e.preventDefault(); pick(Number(e.key) - 1); } };
     document.addEventListener('keydown', key);
-    cur = { el, onPick: o.onPick, n, key, timer: setTimeout(() => pick(0), seconds * 1000) };
+    cur = { el, onPick: o.onPick, n, key, timer: timed ? setTimeout(() => pick(0), seconds * 1000) : 0 };
+    // tell the page how tall the sheet is, so the full-screen scene can end just above it
+    const size = () => page.style.setProperty('--sheet-h', `${el.offsetHeight}px`);
+    size();
+    page.classList.add('sheet-open');
+    if (root.ResizeObserver) { cur.watch = new ResizeObserver(size); cur.watch.observe(el); }
   }
 
   root.TrigPicker = { open, pick, close, isOpen: () => !!cur };

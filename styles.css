@@ -414,7 +414,27 @@ body:not([data-screen="home"]) .device-switch { display: none; }
 [data-device="phone"] .solution { padding: 16px 16px 14px; }
 /* the scene takes whatever height is left once the question and all five choices fit (100svh = the visible height of a phone) */
 [data-device="phone"] .stage-col .stage { height: clamp(144px, calc(100vh - 640px), 260px); height: clamp(144px, calc(100svh - 640px), 260px); }
-[data-device="phone"] .sum-stage .stage { height: 260px; }
+[data-device="phone"] .sum-stage .stage { height: 440px; height: clamp(300px, 58svh, 500px); }
+/* after a right answer the scene fills the tall screen, with the picker (or the Next bar) under it.
+   --sheet-h is the picker's height, set by themes/picker.js while it is open. */
+[data-device="phone"] { --show-side: max(0px, calc(50% - 230px)); --show-bottom: 122px; }
+[data-device="phone"].sheet-open { --show-bottom: calc(var(--sheet-h, 220px) + 22px); }
+[data-device="phone"].show-open { overflow: hidden; }
+[data-device="phone"] .stage-col .stage.show {
+  position: fixed; z-index: 40; top: 0; left: var(--show-side); right: var(--show-side); bottom: var(--show-bottom); height: auto;
+  border-width: 0; border-radius: 0; box-shadow: none; transition: bottom .4s ease; animation: show-in .45s cubic-bezier(.3, 1.2, .5, 1);
+}
+@keyframes show-in { from { transform: scale(.85); opacity: 0; } }
+.show-bar { display: none; }
+[data-device="phone"] .show-bar {
+  position: fixed; z-index: 41; left: var(--show-side); right: var(--show-side); bottom: 0; height: var(--show-bottom); padding: 12px 14px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; background: linear-gradient(180deg, #fff, #fbeeff); box-shadow: 0 -4px 18px rgba(150, 100, 200, .25);
+}
+.sheet-open .show-bar > * { visibility: hidden; }   /* the picker covers the bar until something is picked */
+.show-say { margin: 0; text-align: center; font-family: var(--display); font-weight: 800; font-size: 15px; color: var(--muted); }
+.show-say b { color: var(--good); }
+.show-btns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; }
+.show-btns .btn { min-height: 52px; padding: 8px 10px; }
 [data-device="phone"] .summary { padding: 16px 14px 24px; }
 [data-device="phone"] .rank { font-size: clamp(38px, 11vw, 52px); }
 [data-device="phone"] .sum-score { font-size: 17px; }
