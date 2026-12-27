@@ -39,7 +39,7 @@
   const ROUND = 6;
   const MAX_TRIES = 3;
   const POINTS = [0, 3, 2, 1]; // points for a correct answer on try 1, 2, 3
-  const ACCENTS = [['#7fdcb4', '#2f9f73'], ['#9cc4ff', '#4f7fd8'], ['#ffc85a', '#d98a12'], ['#ff9fd0', '#d84f98']];
+  const ACCENTS = [['#7fc4a2', '#2f7a5a'], ['#8fb4e2', '#3f659c'], ['#f7b955', '#98600f'], ['#f28ba2', '#b03a5a']];
   const LEVEL_ICON = ['θ', '∿', '≡', '△'];   // angles · waves · identities · triangles
 
   /* ---------- what a theme can override ---------- */
@@ -157,7 +157,7 @@
     if (d !== 'phone' && root.classList.contains('show-open')) closeShow();   // the full-screen scene is phone only
     // the PC version on a phone: lay the page out as wide as a computer screen (computers ignore this tag)
     viewport.content = d === 'pc' && isPhoneScreen() ? `width=${PC_WIDTH}` : VIEWPORT;
-    $('#device-switch').textContent = d === 'phone' ? '🖥️ Switch to PC version' : '📱 Switch to phone version';
+    $('#device-switch').textContent = d === 'phone' ? 'Switch to PC version' : 'Switch to phone version';
     layout();
   }
   function autoDevice() {
@@ -466,7 +466,7 @@
   const soundBtn = $('#sound-toggle');
   function syncSound() {
     const on = !SFX.isMuted();
-    soundBtn.textContent = on ? '🔊' : '🔇';
+    soundBtn.innerHTML = PX.icon(on ? 'soundOn' : 'soundOff');
     soundBtn.setAttribute('aria-pressed', String(on));
     soundBtn.title = on ? 'Sound is on (click to mute)' : 'Sound is off (click to turn on)';
   }

@@ -1,8 +1,8 @@
 /*
- * TRIG ARCADE — shared "pick one of three" sheet for themes
+ * TRIG ARCADE — shared "pick one" sheet for themes
  * ---------------------------------------------------------------
- * Used by the Dress-Up Closet (pick a piece of clothing) and the Cake
- * Decorating theme (pick a decoration). The sheet is fixed to the bottom of
+ * Used by the Dress-Up Closet (six pieces of clothing to pick from) and the
+ * Cake Decorating theme (three decorations). The sheet is fixed to the bottom of
  * the screen so it is always in view, even on a phone after the page has
  * scrolled down to the worked solution.
  *
@@ -11,7 +11,7 @@
  *   TrigPicker.close(true)  remove it without picking
  *   TrigPicker.isOpen()
  *
- * Students tap a tile or press 1–3. If nobody picks within `seconds`, the
+ * Students tap a tile or press its number. If nobody picks within `seconds`, the
  * first item is picked so the quiz keeps moving (PC version only).
  */
 (function (root) {
@@ -19,28 +19,38 @@
   const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const CSS = `
-  .tp-sheet { --tp: #f06fb0; position: fixed; left: 50%; bottom: 12px; z-index: 60; width: min(560px, calc(100vw - 20px)); padding: 14px 14px 12px;
-    transform: translate(-50%, 0); color: #4b2d6b; background: linear-gradient(180deg, #fff, #fdf4ff); border: 3px solid #fff; border-radius: 28px;
-    box-shadow: inset 0 0 0 2px #f5dcef, 0 14px 40px rgba(150, 100, 200, .38); animation: tp-up .4s cubic-bezier(.3, 1.4, .5, 1); }
+  .tp-sheet { --tp: #d9577a; position: fixed; left: 50%; bottom: 12px; z-index: 60; width: min(560px, calc(100vw - 20px)); padding: 14px 14px 12px;
+    transform: translate(-50%, 0); color: var(--ink); background: var(--card); border: 3px solid #fffdf8; border-radius: 28px;
+    box-shadow: 0 0 0 2px var(--card-edge), 0 6px 0 1px var(--card-edge), 0 18px 40px rgba(120, 66, 60, .32); animation: tp-up .4s cubic-bezier(.3, 1.4, .5, 1); }
   .tp-sheet.closing { animation: tp-down .25s ease-in forwards; }
   @keyframes tp-up { from { transform: translate(-50%, 120%); } }
   @keyframes tp-down { to { transform: translate(-50%, 130%); } }
   body:not([data-screen="quiz"]) .tp-sheet { display: none; }
   .tp-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
   .tp-title { display: inline-block; padding: 4px 16px; border-radius: 999px; font-family: var(--display); font-weight: 900; font-size: 16px; color: #fff;
-    background: var(--tp); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); text-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
-  .tp-keys { font-size: 12px; font-weight: 700; color: #8b77a8; white-space: nowrap; }
+    background: var(--tp); box-shadow: 0 3px 0 rgba(90, 30, 50, .28); text-shadow: 0 1px 0 rgba(90, 30, 50, .3); }
+  .tp-keys { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .tp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .tp-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 8px; border: 3px solid #fff; border-radius: 20px; cursor: pointer;
-    background: linear-gradient(180deg, #fff, #fbf4ff); color: #4b2d6b; box-shadow: inset 0 0 0 2px #f1e2f6, 0 6px 14px rgba(150, 100, 200, .18);
+  .tp-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 8px; border: 3px solid #fffdf8; border-radius: 20px; cursor: pointer;
+    background: #fff6ec; color: var(--ink); box-shadow: 0 0 0 2px var(--card-edge), 0 4px 0 1px var(--card-edge);
     font: 800 13px var(--display); text-align: center; transition: transform .15s, box-shadow .15s; }
   .tp-tile svg { width: 100%; height: clamp(64px, 12vh, 110px); }
-  .tp-tile:hover, .tp-tile:focus-visible { outline: none; transform: translateY(-3px); box-shadow: inset 0 0 0 2px var(--tp), 0 0 0 3px #fff, 0 10px 22px rgba(150, 100, 200, .3); }
+  /* six choices: one long row on a computer, two rows of three on a phone */
+  .tp-sheet.many { width: min(980px, calc(100vw - 20px)); }
+  .many .tp-tiles { grid-template-columns: repeat(6, 1fr); }
+  .many .tp-tile { font-size: 12.5px; line-height: 1.15; }
+  .many .tp-tile svg { height: clamp(84px, 15vh, 128px); }
+  .is-compact .many .tp-tiles, [data-device="phone"] .many .tp-tiles { grid-template-columns: repeat(3, 1fr); gap: 9px 8px; }
+  .is-compact .many .tp-tile, [data-device="phone"] .many .tp-tile { padding: 4px 3px 5px; gap: 2px; border-width: 2px; border-radius: 16px; font-size: 11px; }
+  .is-compact .many .tp-tile svg, [data-device="phone"] .many .tp-tile svg { height: clamp(56px, 9.6vh, 92px); }
+  .is-compact .many .tp-k, [data-device="phone"] .many .tp-k { left: 4px; top: 4px; width: 18px; height: 18px; font-size: 10.5px; }
+  .is-compact .many .tp-head, [data-device="phone"] .many .tp-head { margin-bottom: 8px; }
+  .tp-tile:hover, .tp-tile:focus-visible { outline: none; transform: translateY(-3px); box-shadow: 0 0 0 3px var(--tp), 0 7px 0 1px var(--tp); }
   .tp-k { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font: 900 12px var(--display); color: #fff; background: var(--tp); box-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
-  .tp-timer { height: 8px; margin-top: 12px; border-radius: 999px; overflow: hidden; background: #f1e6f8; }
+  .tp-timer { height: 8px; margin-top: 12px; border-radius: 999px; overflow: hidden; background: #f6e3d6; }
   .tp-timer i { display: block; height: 100%; border-radius: 999px; background: var(--tp); transform-origin: 0 50%; animation: tp-timer linear forwards; }
   @keyframes tp-timer { to { transform: scaleX(0); } }
-  .tp-note { margin-top: 6px; font-size: 12px; font-weight: 600; color: #8b77a8; }
+  .tp-note { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .is-compact .tp-sheet { padding: 10px; border-radius: 22px; } .is-compact .tp-title { font-size: 13px; } .is-compact .tp-keys { display: none; }
   [data-device="phone"] .tp-sheet { width: min(432px, calc(100vw - 20px)); }
   `;
@@ -77,7 +87,7 @@
     const page = document.documentElement, timed = page.dataset.device !== 'phone';
     const seconds = o.seconds || 9, n = o.items.length;
     const el = document.createElement('div');
-    el.className = 'tp-sheet';
+    el.className = n > 3 ? 'tp-sheet many' : 'tp-sheet';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', o.title);
     el.dataset.themeUi = '';
